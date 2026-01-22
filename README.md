@@ -53,8 +53,11 @@ Create a `.env` file in your project root:
 
 ```env
 GREENHOUSE_API_KEY=your_api_key_here
+GREENHOUSE_USER_ID=your_greenhouse_user_id  # Required for write operations (POST/PATCH/DELETE)
 GREENHOUSE_BASE_URL=https://harvest.greenhouse.io/v1  # Optional, this is the default
 ```
+
+**Note:** The `GREENHOUSE_USER_ID` is required for all write operations (creating candidates, adding notes, rejecting applications, etc.). This is the Greenhouse user ID on whose behalf the API requests are made. You can find your user ID in Greenhouse by navigating to Configure > Users, selecting a user, and checking the URL for the ID.
 
 ## Usage
 
@@ -79,7 +82,8 @@ Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/
       "command": "uvx",
       "args": ["greenhouse-mcp"],
       "env": {
-        "GREENHOUSE_API_KEY": "your_api_key_here"
+        "GREENHOUSE_API_KEY": "your_api_key_here",
+        "GREENHOUSE_USER_ID": "your_greenhouse_user_id"
       }
     }
   }
@@ -100,7 +104,7 @@ mcpd add greenhouse-mcp
 
 3. Configure environment variables:
 ```bash
-mcpd config args set greenhouse-mcp --env GREENHOUSE_API_KEY=your_api_key_here
+mcpd config args set greenhouse-mcp --env GREENHOUSE_API_KEY=your_api_key_here --env GREENHOUSE_USER_ID=your_greenhouse_user_id
 ```
 
 4. Start the MCPD daemon:

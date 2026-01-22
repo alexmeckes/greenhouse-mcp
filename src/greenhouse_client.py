@@ -9,13 +9,15 @@ load_dotenv()
 
 
 class GreenhouseClient:
-    def __init__(self, api_key: Optional[str] = None):
+    def __init__(self, api_key: Optional[str] = None, on_behalf_of: Optional[str] = None):
         self.api_key = api_key or os.getenv("GREENHOUSE_API_KEY")
         if not self.api_key:
             raise ValueError("Greenhouse API key is required")
-        
+
+        self.on_behalf_of = on_behalf_of or os.getenv("GREENHOUSE_USER_ID")
+
         self.base_url = os.getenv("GREENHOUSE_BASE_URL", "https://harvest.greenhouse.io/v1")
-        
+
         auth_string = base64.b64encode(f"{self.api_key}:".encode()).decode()
         self.headers = {
             "Authorization": f"Basic {auth_string}",
@@ -43,21 +45,27 @@ class GreenhouseClient:
         self._request_count += 1
     
     async def _make_request(
-        self, 
-        method: str, 
-        endpoint: str, 
+        self,
+        method: str,
+        endpoint: str,
         params: Optional[Dict[str, Any]] = None,
         json_data: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
         self._rate_limit()
-        
+
         url = f"{self.base_url}/{endpoint}"
-        
+
+        headers = self.headers.copy()
+        if method in ("POST", "PATCH", "PUT", "DELETE"):
+            if not self.on_behalf_of:
+                raise ValueError("GREENHOUSE_USER_ID is required for write operations")
+            headers["On-Behalf-Of"] = self.on_behalf_of
+
         async with httpx.AsyncClient() as client:
             response = await client.request(
                 method=method,
                 url=url,
-                headers=self.headers,
+                headers=headers,
                 params=params,
                 json=json_data,
                 timeout=30.0
